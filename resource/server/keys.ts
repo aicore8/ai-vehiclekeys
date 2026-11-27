@@ -16,6 +16,16 @@ import { owners } from "./owners";
  */
 class Keys {
   private readonly extra = new PlayerMap<Set<string>>();
+  /**
+   * Plates of keys granted on trust (qb-vehiclekeys' AcquireVehicleKeys: an unowned fresh vehicle) and every copy
+   * of them, with their holders. When such a plate turns out to be owned (an offline owner's stored car, whose plate
+   * a cheater copied onto a fresh vehicle), those keys go.
+   */
+  private readonly trusted = new Map<string, Set<number>>();
+
+  constructor() {
+    owners.onOwned((plate) => this.revokeTrusted(plate));
+  }
 
   load(source: number): void {
     this.extra.set(source, new Set());
@@ -23,6 +33,17 @@ class Keys {
 
   drop(source: number): void {
     this.extra.delete(source);
+    for (const [plate, holders] of this.trusted) {
+      holders.delete(source);
+      if (holders.size === 0) this.trusted.delete(plate);
+    }
+  }
+
+  private revokeTrusted(plate: string): void {
+    const holders = this.trusted.get(plate);
+    if (!holders) return;
+    this.trusted.delete(plate);
+    for (const source of holders) this.extra.get(source)?.delete(plate);
   }
 
   /** Whether the player holds a key to the plate (given, hotwired, or the owned vehicle's owner / fleet member). */
@@ -42,15 +63,23 @@ class Keys {
     });
   }
 
-  give(source: number, plate: string): void {
+  /** Gives a session key; false when the player already had it (or is not loaded). */
+  give(source: number, plate: string, onTrust = false): boolean {
     const set = this.extra.get(source);
     const p = normalizePlate(plate);
-    if (!set || set.has(p)) return;
+    if (!set || set.has(p)) return false;
     set.add(p);
+    // A trusted grant, or a copy of one, is remembered so an owner showing up takes it back.
+    if (onTrust || this.trusted.has(p)) {
+      const holders = this.trusted.get(p) ?? new Set<number>();
+      holders.add(source);
+      this.trusted.set(p, holders);
+    }
     // Sitting in that vehicle right now (hotwired, or a script handed the key): the engine may start.
     const vehicle = vehicleOf(source);
     if (vehicle && plateOf(vehicle) === p)
       emitNet(EVENTS.granted, source, NetworkGetNetworkIdFromEntity(vehicle));
+    return true;
   }
 
   remove(source: number, plate: string): void {

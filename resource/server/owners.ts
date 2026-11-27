@@ -22,6 +22,12 @@ const toOwner = (v: unknown): [string, VehicleOwner] | null => {
  */
 class Owners {
   private readonly byPlate = new Map<string, VehicleOwner>();
+  private readonly owned = new Set<(plate: string) => void>();
+
+  /** `fn(plate)` each time a plate gets an owner (a stored vehicle came out, its owner logged in). */
+  onOwned(fn: (plate: string) => void): void {
+    this.owned.add(fn);
+  }
 
   constructor() {
     on(VEHICLES_EVENTS.owners, (puts: unknown, removes: unknown) =>
@@ -42,7 +48,9 @@ class Owners {
     if (!Array.isArray(puts)) return;
     for (const item of puts) {
       const entry = toOwner(item);
-      if (entry) this.byPlate.set(entry[0], entry[1]);
+      if (!entry) continue;
+      this.byPlate.set(entry[0], entry[1]);
+      for (const fn of this.owned) fn(entry[0]);
     }
   }
 }

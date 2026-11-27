@@ -64,15 +64,21 @@ onClientEvent(
     const vehicle = vehicleNearPlayer(source, netId, { metres: 8 });
     if (!vehicle) return;
     const plate = plateOf(vehicle);
-    if (keys.has(source, plate) || !trusted(source, vehicle, plate)) return;
-    if (grants.take(source)) keys.give(source, plate);
+    if (keys.has(source, plate)) return;
+    // The token is taken before the checks: a refused ask costs one too, so the vehicle walk in `trusted` runs at
+    // most 5 times a minute per player.
+    if (!grants.take(source) || !trusted(source, vehicle, plate)) return;
+    keys.give(source, plate, true);
   },
 );
 
 /** (receiver | receivers, plate): copies of a key the giver holds, to players within 5 m. */
 onClientEvent(
   "qb-vehiclekeys:server:GiveVehicleKeys",
-  { args: (raw) => [raw[0], readText(raw[1], 16)] as const },
+  {
+    args: (raw) => [raw[0], readText(raw[1], 16)] as const,
+    rate: { count: 2, windowMs: 1000 },
+  },
   (source, receiver, text) => {
     if (!text) return;
     const plate = normalizePlate(text);
@@ -89,7 +95,8 @@ onClientEvent(
         GetPlayerPed(String(target)),
       );
       if (Math.hypot(tx - x, ty - y, tz - z) > 5) continue;
-      keys.give(target, plate);
+      // Only a key the receiver did not hold yet is told (no notification spam).
+      if (!keys.give(target, plate)) continue;
       notify(target, Locale("KEYS_RECEIVED", plate), "success");
       given = true;
     }
