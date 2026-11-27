@@ -45,15 +45,16 @@ function plateOnOther(vehicle: number, plate: string): boolean {
   return false;
 }
 
-function trusted(source: number, vehicle: number, plate: string): boolean {
+/** The cheap half of a trusted grant: unowned, unlocked, made by the asker (or the server with the asker driving) in the window. */
+function trustedFresh(source: number, vehicle: number, plate: string): boolean {
   if (owners.get(plate) || GetVehicleDoorLockStatus(vehicle) > 1) return false;
   const made = spawned.get(vehicle);
   if (!made || GetGameTimer() - made.at > SPAWN_WINDOW_MS) return false;
-  const mine =
+  return (
     made.creator === source ||
     (made.creator === 0 &&
-      GetPedInVehicleSeat(vehicle, -1) === GetPlayerPed(String(source)));
-  return mine && !plateOnOther(vehicle, plate);
+      GetPedInVehicleSeat(vehicle, -1) === GetPlayerPed(String(source)))
+  );
 }
 
 onClientEvent(
@@ -64,10 +65,11 @@ onClientEvent(
     const vehicle = vehicleNearPlayer(source, netId, { metres: 8 });
     if (!vehicle) return;
     const plate = plateOf(vehicle);
-    if (keys.has(source, plate)) return;
-    // The token is taken before the checks: a refused ask costs one too, so the vehicle walk in `trusted` runs at
-    // most 5 times a minute per player.
-    if (!grants.take(source) || !trusted(source, vehicle, plate)) return;
+    if (keys.has(source, plate) || !trustedFresh(source, vehicle, plate))
+      return;
+    // The token is taken right before the walk over every vehicle: the client's early asks (before the server sees
+    // the driver) cost nothing, and the walk runs at most 5 times a minute per player.
+    if (!grants.take(source) || plateOnOther(vehicle, plate)) return;
     keys.give(source, plate, true);
   },
 );
