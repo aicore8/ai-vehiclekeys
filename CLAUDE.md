@@ -15,6 +15,7 @@ Vehicle keys, locking (U), lockpicking (doors) and hotwiring (driver seat), and 
 
 ## Contracts
 
+- qb-vehiclekeys (`provide`, `server/qb.ts`, `client/qb.ts`): server exports `GiveKeys` / `RemoveKeys` / `HasKeys(source, plate)`, client `HasKeys(plate)`; events `AcquireVehicleKeys`, `GiveVehicleKeys` (5 m), `setVehLockState` (key + 10 m), `RemoveOwnKeys`. The client events `vehiclekeys:client:SetOwner` / `qb-vehiclekeys:client:AddKeys` only ask: the server grants a key when the vehicle is not owned, not locked, its plate is on no other vehicle, and the asker created it in the last 15 s (`entityCreated`, population type 7) or drives it when the server made it; 5 grants a minute (from kora_vehiclekeys `trustedBasis`).
 - Events: `resource/common/keys.ts`. Exports (own and `qbx_vehiclekeys`): `HasKeys(source, vehicle | plate)`, `GiveKeys`, `RemoveKeys`, `SetLockState(vehicle, state)`, `IsPlayerNearVehicle`. ai-* scripts never call these directly: they use lib `vehicleKeys`, and ai-core's key layer calls them while ai-vehiclekeys is the active key system (`docs/compat/vehicle-keys.md`).
 - Registers the `lockpick` usable item once with ai-core's inventory layer, which hands it to whichever inventory runs (also after it restarts).
 
