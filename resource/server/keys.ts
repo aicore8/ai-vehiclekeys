@@ -32,11 +32,17 @@ class Keys {
   }
 
   drop(source: number): void {
+    // A trusted holder always has the plate in its own set: only those are looked up, not every trusted plate.
+    for (const plate of this.extra.get(source) ?? [])
+      this.untrust(source, plate);
     this.extra.delete(source);
-    for (const [plate, holders] of this.trusted) {
-      holders.delete(source);
-      if (holders.size === 0) this.trusted.delete(plate);
-    }
+  }
+
+  private untrust(source: number, plate: string): void {
+    const holders = this.trusted.get(plate);
+    if (!holders) return;
+    holders.delete(source);
+    if (holders.size === 0) this.trusted.delete(plate);
   }
 
   private revokeTrusted(plate: string): void {
@@ -85,6 +91,7 @@ class Keys {
   remove(source: number, plate: string): void {
     const p = normalizePlate(plate);
     this.extra.get(source)?.delete(p);
+    this.untrust(source, p);
   }
 }
 
