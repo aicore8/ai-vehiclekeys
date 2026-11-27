@@ -10,6 +10,7 @@ import {
 } from "@aicore8/lib/server";
 import { normalizePlate, oneArg, readId, readText } from "@aicore8/lib/shared";
 import { Locale } from "common";
+import { hasAccess, isLocked, setLocked } from "./access";
 import { keys } from "./keys";
 import { owners } from "./owners";
 
@@ -47,7 +48,7 @@ function plateOnOther(vehicle: number, plate: string): boolean {
 
 /** The cheap half of a trusted grant: unowned, unlocked, made by the asker (or the server with the asker driving) in the window. */
 function trustedFresh(source: number, vehicle: number, plate: string): boolean {
-  if (owners.get(plate) || GetVehicleDoorLockStatus(vehicle) > 1) return false;
+  if (owners.get(plate) || isLocked(vehicle)) return false;
   const made = spawned.get(vehicle);
   if (!made || GetGameTimer() - made.at > SPAWN_WINDOW_MS) return false;
   return (
@@ -119,8 +120,7 @@ onClientEvent(
   },
   (source, netId, state) => {
     const vehicle = vehicleNearPlayer(source, netId, { metres: 10 });
-    if (vehicle && keys.has(source, plateOf(vehicle)))
-      SetVehicleDoorsLocked(vehicle, state >= 2 ? 2 : 1);
+    if (vehicle && hasAccess(source, vehicle)) setLocked(vehicle, state >= 2);
   },
 );
 
@@ -133,10 +133,14 @@ for (const name of [
   );
 
 // Server exports by plate, as qb-vehiclekeys.
-provideExport("qb-vehiclekeys", "GiveKeys", (source: unknown, plate: unknown) => {
-  if (typeof source === "number" && typeof plate === "string")
-    keys.give(source, plate);
-});
+provideExport(
+  "qb-vehiclekeys",
+  "GiveKeys",
+  (source: unknown, plate: unknown) => {
+    if (typeof source === "number" && typeof plate === "string")
+      keys.give(source, plate);
+  },
+);
 provideExport(
   "qb-vehiclekeys",
   "RemoveKeys",

@@ -59,11 +59,14 @@ async function pick(
     allowVehicle: kind === "hotwire",
     canCancel: true,
   });
-  // Still at the vehicle when the progress ends (in its driver seat for a hotwire).
+  // Still at the vehicle when the progress ends (in its driver seat for a hotwire), and still holding the pick: one
+  // handed away meanwhile could not break.
   if (
     !done ||
     !DoesEntityExist(vehicle) ||
-    !isNear(source, entityCoords(vehicle), PICK_REACH)
+    !isNear(source, entityCoords(vehicle), PICK_REACH) ||
+    (kind === "hotwire" && vehicleOf(source, { driver: true }) !== vehicle) ||
+    !inventory.hasItem(source, item)
   )
     return;
   const success = rollChance(

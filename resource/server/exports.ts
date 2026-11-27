@@ -4,6 +4,7 @@ import {
   registerExport,
   vehicleNearPlayer,
 } from "@aicore8/lib/server";
+import { setLocked } from "./access";
 import { keys } from "./keys";
 
 /** Own exports and qbx_vehiclekeys (`provide qbx_vehiclekeys`): vehicles by entity or plate. */
@@ -30,10 +31,7 @@ const api: Record<string, (...args: unknown[]) => unknown> = {
   },
   SetLockState: (vehicle, state) => {
     if (typeof vehicle === "number" && DoesEntityExist(vehicle))
-      SetVehicleDoorsLocked(
-        vehicle,
-        state === "lock" || state === true || state === 2 ? 2 : 1,
-      );
+      setLocked(vehicle, state === "lock" || state === true || state === 2);
   },
   IsPlayerNearVehicle: (source, vehicle) =>
     typeof source === "number" &&

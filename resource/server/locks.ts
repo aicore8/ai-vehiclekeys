@@ -18,7 +18,8 @@ onClientCallback(EVENTS.check, { args: oneArg(readId) }, (source, netId) => {
 
 onClientCallback(
   EVENTS.toggleLock,
-  { args: oneArg(readId), lock: true },
+  // Each toggle reaches everyone within 30 m: two a second at most.
+  { args: oneArg(readId), lock: true, rate: { count: 2, windowMs: 1000 } },
   (source, netId) => {
     const vehicle = vehicleNearPlayer(source, netId, {
       metres: settings.value.lockDistance,
