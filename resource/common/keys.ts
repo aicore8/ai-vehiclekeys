@@ -1,4 +1,4 @@
-import { bool, int, record } from "@aicore8/lib/shared";
+import { bool, int, record, str } from "@aicore8/lib/shared";
 
 /** ai-vehiclekeys' contracts. No natives. */
 
@@ -13,7 +13,20 @@ export const EVENTS = {
   giveNearest: "ai-vehiclekeys:giveNearest",
   /** Client -> server: (netId) a parked car the player tries to enter has GTA's "break in" lock: lock it plainly. */
   lockParked: "ai-vehiclekeys:lockParked",
+  /** Server -> players near: (netId, locked) someone locked or unlocked this vehicle (lights, sound). */
+  lockFeedback: "ai-vehiclekeys:client:lockFeedback",
 } as const;
+
+/** Entity bag (server-written): a bike or bicycle is locked. GTA cannot lock a bike's doors (kora_vehiclekeys). */
+export const BIKE_LOCK_BAG = "ai-vehiclekeys:bikeLocked";
+export const LOCKPICK = "lockpick";
+export const ADVANCED_LOCKPICK = "advancedlockpick";
+
+/** On-duty members of a job hold the key of these models (kora_vehiclekeys job vehicles). */
+export interface JobVehicle {
+  job: string;
+  model: string;
+}
 
 export interface Settings {
   /** Metres from the vehicle for the lock key. */
@@ -31,6 +44,12 @@ export interface Settings {
   /** Played before the progress bar; a lockpick broken in it is spent. */
   minigame: "off" | "skillCheck" | "lockpick";
   minigameDifficulty: "easy" | "medium" | "hard";
+  /** Percent chance the lockpick breaks on a successful try too (kora_vehiclekeys). */
+  breakOnSuccess: number;
+  /** Advanced lockpick: added to both chances, and its own break chance on a failed try. */
+  advancedBonus: number;
+  advancedBreakChance: number;
+  jobVehicles: JobVehicle[];
 }
 
 const MINIGAMES = ["off", "skillCheck", "lockpick"] as const;
@@ -53,5 +72,16 @@ export function readSettings(raw: unknown): Settings {
     breakChance: int(s.breakChance, 25, 0, 100),
     minigame: oneOf(MINIGAMES, s.minigame, "lockpick"),
     minigameDifficulty: oneOf(DIFFICULTIES, s.minigameDifficulty, "medium"),
+    breakOnSuccess: int(s.breakOnSuccess, 0, 0, 100),
+    advancedBonus: int(s.advancedBonus, 20, 0, 100),
+    advancedBreakChance: int(s.advancedBreakChance, 10, 0, 100),
+    jobVehicles: (Array.isArray(s.jobVehicles) ? s.jobVehicles : []).flatMap(
+      (v) => {
+        const r = record(v);
+        const job = str(r.job, "", 32);
+        const model = str(r.model, "", 32);
+        return job && model ? [{ job, model }] : [];
+      },
+    ),
   };
 }

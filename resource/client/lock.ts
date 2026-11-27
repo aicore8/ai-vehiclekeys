@@ -6,6 +6,7 @@ import {
 } from "@aicore8/lib/client";
 import { Locale } from "common";
 import { EVENTS } from "common/keys";
+import { playFob, playLockSound } from "./feedback";
 
 /** L: lock or unlock the nearest vehicle the player has a key to (the server decides and locks). */
 async function toggleLock(): Promise<void> {
@@ -17,7 +18,9 @@ async function toggleLock(): Promise<void> {
     { fallback: "KEYS_ERR_FAR" },
   );
   if (!result) return;
+  playLockSound(vehicle, result.locked === true);
   if (cache.vehicle === false) {
+    void playFob();
     // Key fob feedback: lights flash, a short horn.
     SetVehicleLights(vehicle, 2);
     StartVehicleHorn(vehicle, 80, GetHashKey("HELDDOWN"), false);

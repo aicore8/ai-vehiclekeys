@@ -44,5 +44,17 @@
   "ADMIN_F_MINIGAME_DIFFICULTY": "Difficulty",
   "ADMIN_O_EASY": "Easy",
   "ADMIN_O_MEDIUM": "Medium",
-  "ADMIN_O_HARD": "Hard"
+  "ADMIN_O_HARD": "Hard",
+  "KEYS_BIKE_LOCKED": "This bike is locked",
+  "ADMIN_F_BREAK_ON_SUCCESS": "Break chance on success",
+  "ADMIN_H_BREAK_ON_SUCCESS": "Percent chance the lockpick breaks even when the try works.",
+  "ADMIN_F_ADVANCED_BONUS": "Advanced lockpick bonus",
+  "ADMIN_H_ADVANCED_BONUS": "Added to the unlock and hotwire chances when the advancedlockpick item is used.",
+  "ADMIN_F_ADVANCED_BREAK": "Advanced lockpick break chance",
+  "ADMIN_C_JOB_VEHICLES": "Job vehicles",
+  "ADMIN_C_JOB_VEHICLES_DESC": "On-duty members of a job hold the key of these models, whoever owns the vehicle.",
+  "ADMIN_F_JOB_VEHICLES": "Models",
+  "ADMIN_ADD_JOB_VEHICLE": "Add model",
+  "ADMIN_F_JOB": "Job",
+  "ADMIN_F_MODEL": "Model"
 }
