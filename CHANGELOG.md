@@ -1,5 +1,31 @@
 # Changelog
 
+## [0.3.0](https://github.com/aicore8/ai-vehiclekeys/compare/v0.2.1...v0.3.0) (2026-11-28)
+
+
+### New Features
+
+* job vehicles, bike locks, lock feedback and advanced lockpick ([2fcd084](https://github.com/aicore8/ai-vehiclekeys/commit/2fcd0840a0042f525af2bb9841a8c7400b7c24bc))
+* qb-vehiclekeys API with server-checked SetOwner key grants ([8b207fc](https://github.com/aicore8/ai-vehiclekeys/commit/8b207fc5f1a29909ffcea17a125ce6668ec3ded5))
+
+
+### Bug Fixes
+
+* job keys only for unowned vehicles, lock toggle rate, pick must still be held, bike locks on the qb and export paths ([4b84309](https://github.com/aicore8/ai-vehiclekeys/commit/4b843099b0a89003c7c1175b7395c87e1930e3a0))
+* **locales:** lock key is U by default; job keys only for vehicles no player owns ([9915d9f](https://github.com/aicore8/ai-vehiclekeys/commit/9915d9f1a6ad4da1bed25fed008388d3d5cfac86))
+* **qb:** take the grant token after the cheap checks, right before the vehicle walk ([4e3d00e](https://github.com/aicore8/ai-vehiclekeys/commit/4e3d00e7a29ce29f514330366a0ee665e6a5700d))
+* **qb:** take trusted keys back when their plate turns out owned, limit key walks and copy notices ([b8cdda4](https://github.com/aicore8/ai-vehiclekeys/commit/b8cdda4553bd5468c572f9fc1705042d8253d660))
+
+
+### Performance
+
+* drop a player's trusted keys from their own set instead of walking every trusted plate; remove() untrusts too ([7399111](https://github.com/aicore8/ai-vehiclekeys/commit/7399111940b48a0b36b8c7b79ea75f61dcf15c9a))
+
+
+### Documentation
+
+* who writes the bike lock bag and where it is enforced ([7469cd2](https://github.com/aicore8/ai-vehiclekeys/commit/7469cd27d28107d21e56bbd9cdd72e95524ea89b))
+
 ## [0.2.1](https://github.com/aicore8/ai-vehiclekeys/compare/v0.2.0...v0.2.1) (2026-11-18)
 
 
