@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.1](https://github.com/aicore8/ai-vehiclekeys/compare/v0.3.0...v0.3.1) (2026-12-22)
+
+
+### Documentation
+
+* **rules:** match the note to the current code ([a4f96c9](https://github.com/aicore8/ai-vehiclekeys/commit/a4f96c9f7e925432ffcbcb5395489169714e3d34))
+
 ## [0.3.0](https://github.com/aicore8/ai-vehiclekeys/compare/v0.2.1...v0.3.0) (2026-11-28)
 
 
